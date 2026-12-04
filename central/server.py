@@ -755,7 +755,7 @@ class Handler(BaseHTTPRequestHandler):
             except (sqlite3.Error, OSError) as exc:
                 print('Reports API failed:',type(exc).__name__,str(exc)[:160],flush=True)
                 return self.reply(503, {'error':'reports temporarily unavailable'})
-        if self.path in ("/ui/static/app.css", "/ui/static/app.js", "/ui/static/private-overview.js", "/ui/static/private-overview.css", "/ui/static/i18n.js", "/ui/static/settings.js", "/ui/static/inspect.js", "/ui/static/inspect.css", "/ui/static/notification-history.js"):
+        if self.path in ("/ui/static/app.css", "/ui/static/app.js", "/ui/static/private-overview.js", "/ui/static/private-overview.css", "/ui/static/i18n.js", "/ui/static/settings.js", "/ui/static/inspect.js", "/ui/static/inspect.css", "/ui/static/reports.js", "/ui/static/reports.css", "/ui/static/notification-history.js"):
             name = self.path.rsplit("/", 1)[-1]
             path = Path("/app/static") / name
             try:
