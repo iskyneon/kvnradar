@@ -28,7 +28,7 @@ let data={recent:[],resources:[],agents:[],agent_short_names:{},blocklists:{sour
 let current='overview', expanded=new Set(), currentDetail='', historyFilter='', search='', filter='all', fetching=false, hasLoaded=false;
 let historyRecords=[], historyPage=1;
 const HISTORY_PAGE_SIZE=15, HISTORY_DEPTH=250;
-function ok(s){return ['OK_FULL','OK_TCP','OK_DNS','OK_ICMP','OK_TLS','OK_HTTP','OK_VPN_PORTAL','OK_TRACE','SHORT_RESPONSE'].includes(s)||String(s||'').startsWith('OK_')}
+function ok(s){return ['OK_FULL','OK_TCP','OK_DNS','OK_ICMP','OK_TLS','OK_HTTP','OK_VPN_PORTAL','OK_TRACE','SHORT_RESPONSE','TLS_CERT_EXPIRING'].includes(s)||String(s||'').startsWith('OK_')}
 function tone(s){if(!s) return 'unknown'; if(ok(s)) return s==='SHORT_RESPONSE'?'warn':'ok'; if(/INCONCLUSIVE|NOT_TESTABLE|SHORT|STALE/.test(s)) return 'warn'; return 'fail'}
 function statusClass(t){return t==='ok'?'state-ok':t==='warn'?'state-warn':t==='fail'?'state-fail':'state-unknown'}
 function badgeStatus(text,t){return `<span class="health-badge ${t==='warn'?'warn':t==='fail'?'fail':''}"><span class="status-dot ${statusClass(t)}">${t==='ok'?'✓':t==='warn'?'!':'•'}</span>${safe(text)}</span>`}
