@@ -248,7 +248,7 @@ def process(c, agent, event):
     old = c.execute('SELECT status FROM incidents WHERE agent=? AND target=?',(agent,target)).fetchone()
     if old is None or old['status'] != status:
         c.execute('INSERT INTO incidents(agent,target,status,changed_at) VALUES(?,?,?,?) ON CONFLICT(agent,target) DO UPDATE SET status=excluded.status, changed_at=excluded.changed_at', (agent,target,status,now()))
-        if status not in ('OK_FULL','OK_TCP','OK_DNS','OK_ICMP','OK_TLS','OK_HTTP','OK_VPN_PORTAL','OK_TRACE','SHORT_RESPONSE') or (old and old['status'] not in ('OK_FULL','OK_TCP','OK_DNS','OK_ICMP','OK_TLS','OK_HTTP','OK_VPN_PORTAL','OK_TRACE','SHORT_RESPONSE')):
+        if status not in ('OK_FULL','OK_TCP','OK_DNS','OK_ICMP','OK_TLS','OK_HTTP','OK_VPN_PORTAL','OK_TRACE','SHORT_RESPONSE','TLS_CERT_EXPIRING') or (old and old['status'] not in ('OK_FULL','OK_TCP','OK_DNS','OK_ICMP','OK_TLS','OK_HTTP','OK_VPN_PORTAL','OK_TRACE','SHORT_RESPONSE','TLS_CERT_EXPIRING')):
             text = f'KVNRadar | {"RECOVERED" if status.startswith("OK_") else "STATUS CHANGE"}\nTarget: {target}\nAgent: {agent}\nStatus: {status}\nBytes: {bytes_n}/{expected}\nHTTP: {http_code}\nTime: {event.get("ts",now())}\nError: {str(event.get("error",""))[:180]}'
             enqueue(c, text)
     return True
