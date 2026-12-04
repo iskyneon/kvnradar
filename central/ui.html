@@ -146,7 +146,7 @@
         </div>
       </section>
     </main>
-    <footer class="app-footer" aria-label="KVNRadar version">KVNRadar <span>v0.8.0</span></footer>
+    <footer class="app-footer" aria-label="KVNRadar version">KVNRadar <span>v0.8.1</span></footer>
   </div>
 
   <dialog id="blocklist-dialog" class="modal">
@@ -205,6 +205,17 @@
     <div class="modal-foot">
       <button class="pill-btn secondary" id="detail-edit">Configure checks</button>
     </div>
+  </dialog>
+
+  <dialog id="reports-detail-dialog" class="modal wide reports-detail-modal" aria-labelledby="reports-detail-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-eyebrow" id="reports-detail-eyebrow">EVENT HISTORY</div>
+        <h2 id="reports-detail-title">Resource</h2>
+      </div>
+      <button type="button" class="ghost-btn" id="reports-detail-close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="reports-detail-body"></div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
