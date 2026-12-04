@@ -199,9 +199,9 @@ a{text-decoration:none;color:inherit}
 .settings-maintenance .pill-btn.danger:disabled{opacity:.55;cursor:wait}
 #maintenance-message{min-height:1.4em;overflow-wrap:anywhere}
 
-/* Reports iframe keeps the approved analytics layout without a second header. */
-#page-reports{padding:0!important}
-#page-reports .reports-frame{display:block;width:100%;height:640px;min-height:0;border:0;background:#f7f8f6;overflow:hidden}
+/* Reports is a regular native page; its stylesheet is scoped to #page-reports. */
+#page-reports{padding:0!important;min-width:0}
+#page-reports .reports-root{width:100%;min-width:0}
 
 /* Agent retirement and on-demand blocklist scanning */
 .agent-short-editor .agent-delete{margin-left:auto;background:#fff0ef;color:#b62929;border:1px solid #f2c6c2}

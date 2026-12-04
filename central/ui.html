@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/ui/static/app.css">
   <link rel="stylesheet" href="/ui/static/inspect.css">
   <link rel="stylesheet" href="/ui/static/private-overview.css">
+  <link rel="stylesheet" href="/ui/static/reports.css">
 </head>
 <body>
   <div class="shell">
@@ -118,8 +119,42 @@
         </section>
       </section>
       <section id="page-reports" class="page" aria-label="Reports">
-        <iframe id="reports-frame" class="reports-frame" title="KVNRadar Reports"
-                loading="lazy" referrerpolicy="same-origin" aria-label="Monitoring reports"></iframe>
+        <div class="reports-root" id="reports-root">
+          <div class="reports-main">
+<div id="reports-report-error" class="report-error" role="alert" hidden></div>
+ <div class="page-head"><div><h1 data-i18n="title">Reports</h1><p data-i18n="lead">Operational statistics, network blocks and service health in one place.</p></div></div>
+ <div class="toolbar">
+  <div class="tool"><label data-i18n="period">Period</label><div class="period"><button class="period-btn" data-days="7">7D</button><button class="period-btn active" data-days="30">30D</button><button class="period-btn" data-days="60">60D</button></div></div>
+  <div class="tool"><label for="reports-resource" data-i18n="resource">Resource</label><select id="reports-resource"><option value="all">All resources</option></select></div>
+  <div class="tool"><label for="reports-agent" data-i18n="agent">Probe agent</label><select id="reports-agent"><option value="all">All agents</option></select></div>
+  <div class="tool tool-apply"><button class="btn filter-action" id="reports-filter-action" type="button" data-i18n="apply">Apply</button></div>
+  <div class="tool tool-search"><label for="reports-search" data-i18n="search">Quick search</label><input id="reports-search" placeholder="Filter by server name" autocomplete="off"></div>
+  <div class="toolbar-export"><button class="btn btn-primary" id="reports-export" data-i18n="export" type="button">Export CSV</button></div>
+  </div>
+  <div class="kpis">
+  <article class="kpi" style="--accent:var(--block-rip)"><div class="k-title" data-i18n="kBlock">RIP / RDO block observations</div><div class="k-dot"></div><div class="k-main"><span class="k-num" id="reports-kblock">—</span></div><div class="k-sub" data-i18n="kBlockSub">BAN results · not unique incidents</div></article>
+  <article class="kpi" style="--accent:var(--fail)"><div class="k-title" data-i18n="kOutage">Outage episodes</div><div class="k-dot"></div><div class="k-main"><span class="k-num" id="reports-koutage">—</span></div><div class="k-sub" data-i18n="kOutageSub">Consecutive failed probes grouped</div></article>
+  <article class="kpi" style="--accent:var(--warning)"><div class="k-title" data-i18n="kIssue">Other problematic samples</div><div class="k-dot"></div><div class="k-main"><span class="k-num" id="reports-kissue">—</span></div><div class="k-sub" data-i18n="kIssueSub">Degraded / inconclusive probe results</div></article>
+  <article class="kpi" style="--accent:var(--good)"><div class="k-title" data-i18n="kSuccess">Successful checks</div><div class="k-dot"></div><div class="k-main"><span class="k-num" id="reports-ksuccess">—</span></div><div class="k-sub" data-i18n="kSuccessSub">Share of classified measurements</div></article>
+ <article class="kpi kpi-sla" style="--accent:#25d474"><div class="k-title" data-i18n="kSla">SLA</div><div class="k-dot"></div><div class="k-main"><span class="k-num" id="reports-ksla">—</span></div><div class="k-sub" data-i18n="kSlaSub">Successful checks / all checks in period</div></article>
+ </div>
+ <div class="two-col">
+  <section class="panel"><div class="panel-heading"><div><h2 data-i18n="chartBlocks">Blocklist detections</h2><p data-i18n="chartBlocksSub">Daily RIP and RDO BAN observations, from Central checks</p></div><div class="tags"><span class="tag" style="--tag:var(--block-rip)"><i></i> RIP</span><span class="tag" style="--tag:var(--block-rdo)"><i></i> RDO</span></div></div><div class="chart-area" id="reports-blocks-chart"><div class="chart-tooltip"></div></div><div class="graph-foot"><span data-i18n="blocksChartFoot">A repeated BAN is an observation, not a new block</span><span id="reports-blocks-period"></span></div></section>
+  <section class="panel"><div class="panel-heading"><div><h2 data-i18n="chartChecks">Check results by day</h2><p data-i18n="chartChecksSub">Share of successful, warning and failed checks each day</p></div><div class="tags"><span class="tag" style="--tag:var(--good)"><i></i><span data-i18n="legendSuccess">Successful</span></span><span class="tag" style="--tag:var(--fail)"><i></i><span data-i18n="legendFail">Failures</span></span><span class="tag" style="--tag:var(--warning)"><i></i><span data-i18n="legendWarning">Warnings</span></span></div></div><div class="chart-area" id="reports-checks-chart"><div class="chart-tooltip"></div></div><div class="graph-foot"><span data-i18n="checksChartFoot">Hover a day to see the breakdown</span><span id="reports-checks-period"></span></div></section>
+ </div>
+  <section class="panel agent-panel" id="reports-agent-section">
+    <div class="panel-heading agent-panel-heading"><div><h2 data-i18n="agentTitle">Agent performance</h2><p data-i18n="agentSub">Measured from agent probe results. Select a row to filter the report by agent.</p></div><div class="agent-heading-actions"><span class="agent-count" id="reports-agent-count"></span><button type="button" class="btn agent-all" id="reports-agent-all" data-i18n="allAgentButton">All agents</button></div></div>
+    <div class="agent-summary" id="reports-agent-summary"></div>
+    <div class="tablewrap agent-tablewrap"><table class="agent-table"><thead><tr><th data-i18n="thAgent">Agent</th><th data-i18n="agentSamples">Checks</th><th data-i18n="agentOK">Successful</th><th data-i18n="agentWarnings">Warnings</th><th data-i18n="agentFailures">Failures</th><th data-i18n="agentSLA">SLA</th><th data-i18n="agentResultSplit">Check results</th></tr></thead><tbody id="reports-agent-body"></tbody></table></div>
+    <div class="agent-foot"><span data-i18n="agentClickHint">Click an agent to explore its results across the dashboard.</span><span data-i18n="agentCentralHint">RIP/RDO checks belong to Central, not to an agent.</span></div>
+  </section>
+  <div class="lower">
+  <section class="panel"><div class="panel-heading"><div><h2 data-i18n="tableTitle">Recent notable events</h2><p data-i18n="tableSub">Grouped transitions and warnings from stored checks</p></div></div><div class="tablewrap"><table><thead><tr><th data-i18n="thTime">Time</th><th data-i18n="thResource">Resource</th><th data-i18n="thEvent">Event</th><th data-i18n="thAgent">Agent</th><th></th></tr></thead><tbody id="reports-events-body"></tbody></table></div></section>
+  <section class="panel"><div class="panel-heading"><div><h2 data-i18n="impacted">Most affected resources</h2><p data-i18n="impactedSub">By failed measurement count in the period</p></div></div><div id="reports-impact-list" class="impact"></div><div class="impact-detail" data-i18n="impactExplain">These rankings use recorded probe outcomes, not real-world downtime minutes. Missing agent data does not equal an outage.</div></section>
+ </div>
+
+          </div>
+        </div>
       </section>
 
       <section id="page-settings" class="page">
@@ -146,7 +181,7 @@
         </div>
       </section>
     </main>
-    <footer class="app-footer" aria-label="KVNRadar version">KVNRadar <span>v0.8.1</span></footer>
+    <footer class="app-footer" aria-label="KVNRadar version">KVNRadar <span>v0.8.2</span></footer>
   </div>
 
   <dialog id="blocklist-dialog" class="modal">
@@ -236,6 +271,7 @@
   <script defer src="/ui/static/private-overview.js"></script>
   <script defer src="/ui/static/settings.js"></script>
   <script defer src="/ui/static/inspect.js"></script>
+  <script defer src="/ui/static/reports.js"></script>
   <script defer src="/ui/static/notification-history.js"></script>
 </body>
 </html>

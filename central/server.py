@@ -612,7 +612,7 @@ def readonly_environment():
     for key,value in (('SMTP_HOST',smtp_host),('SMTP_PORT',smtp_port),
                       ('SMTP_TLS_MODE',smtp_mode),('SMTP_FROM',smtp_from)):
         result.append({'key':key,'value':value,'source':'environment' if key in os.environ else 'default'})
-    return {'version':'0.8.1','entries':result,
+    return {'version':'0.8.2','entries':result,
             'maintenance':maintenance_status(),
             'notifications':{'compass':bool(os.getenv('COMPASS_BASE_URL') and os.getenv('COMPASS_BOT_TOKEN') and os.getenv('COMPASS_GROUP_ID')),
                              'telegram':bool(os.getenv('TELEGRAM_TOKEN') and os.getenv('TELEGRAM_CHAT_ID')),
@@ -745,8 +745,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400,{'error':str(e)[:160]})
 
     def do_GET(self):
-        if self.path == '/ui/reports':
-            return self.reply(200, Path(__file__).with_name('reports.html').read_text(encoding='utf-8'), 'text/html')
         if urlparse(self.path).path == '/ui/api/reports':
             params=parse_qs(urlparse(self.path).query)
             try:
@@ -757,7 +755,7 @@ class Handler(BaseHTTPRequestHandler):
             except (sqlite3.Error, OSError) as exc:
                 print('Reports API failed:',type(exc).__name__,str(exc)[:160],flush=True)
                 return self.reply(503, {'error':'reports temporarily unavailable'})
-        if self.path in ("/ui/static/app.css", "/ui/static/app.js", "/ui/static/private-overview.js", "/ui/static/private-overview.css", "/ui/static/i18n.js", "/ui/static/settings.js", "/ui/static/inspect.js", "/ui/static/inspect.css", "/ui/static/notification-history.js"):
+        if self.path in ("/ui/static/app.css", "/ui/static/app.js", "/ui/static/private-overview.js", "/ui/static/private-overview.css", "/ui/static/i18n.js", "/ui/static/settings.js", "/ui/static/inspect.js", "/ui/static/inspect.css", "/ui/static/reports.js", "/ui/static/reports.css", "/ui/static/notification-history.js"):
             name = self.path.rsplit("/", 1)[-1]
             path = Path("/app/static") / name
             try:
