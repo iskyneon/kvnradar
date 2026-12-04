@@ -8,6 +8,12 @@
  enToRu['Infrastructure Monitor']='Мониторинг инфраструктуры';
  const sourceNodes=new WeakMap(), sourceAttrs=new WeakMap();
  const KEYS={
+  'hero.overview.title':['Overview','Обзор'],
+  'hero.overview.description':['Current service health across monitored locations.','Текущее состояние сервисов по всем площадкам мониторинга.'],
+  'hero.agents.title':['Agents','Агенты'],
+  'hero.agents.description':['Monitoring locations, connections and agent management.','Площадки мониторинга, подключения и управление агентами.'],
+  'hero.history.title':['History','История'],
+  'hero.history.description':['Stored measurements and notification delivery failures.','История измерений и ошибок доставки уведомлений.'],
   'nav.inspect':['Inspect','Проверка'],
   'nav.reports':['Reports','Отчёты'],
   'settings.title':['Settings','Настройки'],
