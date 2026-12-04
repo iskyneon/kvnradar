@@ -175,7 +175,7 @@ The authenticated administration interface includes these sections:
 
 ## Reports
 
-The **Reports / Отчёты** section uses the application's stored monitoring history, not external analytics or simulated data. Choose **7, 30 or 60 days**, a monitored resource, a probe agent and an optional server-name search. **Apply / Применить** updates the report; **Reset / Сбросить** restores the 30-day, all-resources and all-agents view. Clicking an agent in **Agent performance** also selects it. **Export CSV / Экспорт CSV** downloads the daily statistics for the selected period and filters.
+The **Reports** section uses the application's stored monitoring history, not external analytics or simulated data. Choose **7, 30 or 60 days**, a monitored resource, a probe agent and an optional server-name search. **Apply** updates the report; **Reset** restores the 30-day, all-resources and all-agents view. Clicking an agent in **Agent performance** also selects it. **Export CSV** downloads the daily statistics for the selected period and filters.
 
 | Metric / view | Interpretation |
 |---|---|
