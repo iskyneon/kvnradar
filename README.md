@@ -187,7 +187,7 @@ The **Reports** section uses the application's stored monitoring history, not ex
 | **Check results by day** | The daily proportion of successful, warning and failed agent measurements |
 | **Agent performance** | Total checks, results, SLA and a color-coded result distribution for each agent |
 | **Most affected resources** | Resources ranked by the number of failed measurements under the chosen filters |
-| **Recent notable events** | Observed failure/recovery transitions, warning transitions and new RIP/RDO BAN transitions |
+| **Recent notable events** | Observed failure/recovery transitions, warning transitions and new RIP/RDO BAN transitions. **Details** opens a centered Resource Insights-style dialog with event/outage/recovery/agent counts and a compact, time-ordered event list. The dialog supports Escape and Russian/English localization |
 
 **Color semantics:** cherry/red indicates detected blocks and failed probes; amber indicates warnings; green denotes successful checks and SLA. Neutral gray indicates missing data. RIP/RDO scans run on **Central**, not on individual agents: the selected agent affects probe statistics but does **not** change central blocklist observations.
 
