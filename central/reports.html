@@ -126,7 +126,6 @@ body{background:transparent}main{max-width:none;padding:12px 8px 36px}header{dis
   <section class="panel"><div class="panel-heading"><div><h2 data-i18n="tableTitle">Recent notable events</h2><p data-i18n="tableSub">Grouped transitions and warnings from stored checks</p></div></div><div class="tablewrap"><table><thead><tr><th data-i18n="thTime">Time</th><th data-i18n="thResource">Resource</th><th data-i18n="thEvent">Event</th><th data-i18n="thAgent">Agent</th><th></th></tr></thead><tbody id="events-body"></tbody></table></div></section>
   <section class="panel"><div class="panel-heading"><div><h2 data-i18n="impacted">Most affected resources</h2><p data-i18n="impactedSub">By failed measurement count in the period</p></div></div><div id="impact-list" class="impact"></div><div class="impact-detail" data-i18n="impactExplain">These rankings use recorded probe outcomes, not real-world downtime minutes. Missing agent data does not equal an outage.</div></section>
  </div>
- <div class="footline"><span data-i18n="footerLeft">KVNRadar Reports · Stored monitoring history</span></div>
 </main>
 <div class="drawer-backdrop" id="backdrop"><aside class="drawer" aria-label="Event details"><button class="drawer-close" id="close" data-i18n="close">Close ✕</button><h2 id="drawer-title"></h2><p id="drawer-lead"></p><div class="drawer-list" id="drawer-list"></div></aside></div>
 <script>
@@ -210,7 +209,15 @@ async function loadReport(){
   postHeight();
  } catch(error){if(serial===requestSeq){reportError(error);records=[];centralRecords=[];events=[];render();}}
 }
-function postHeight(){if(window.parent!==window)window.parent.postMessage({type:'kvnradar-reports-height',height:Math.ceil(document.documentElement.scrollHeight)+24},window.location.origin)}
+function postHeight(){
+  if(window.parent===window)return;
+  // Measure actual report content, never the iframe viewport/document height.
+  // scrollHeight creates a feedback loop when the parent resizes the iframe.
+  const content=document.querySelector('main');
+  if(!content)return;
+  const height=Math.ceil(content.offsetTop+content.offsetHeight)+4;
+  if(height>0)window.parent.postMessage({type:'kvnradar-reports-height',height},window.location.origin);
+}
 function tr(k){return Object.prototype.hasOwnProperty.call(dict[language],k)?dict[language][k]:k}function format(n){return n.toLocaleString(language==='ru'?'ru-RU':'en-US')}
 function dateFmt(str){return new Date(str+'T12:00:00Z').toLocaleDateString(language==='ru'?'ru-RU':'en-US',{day:'2-digit',month:'short'})}
 const eventDate=e=>new Date(e.timestamp).toLocaleDateString(language==='ru'?'ru-RU':'en-US',{day:'2-digit',month:'short'});
@@ -257,7 +264,7 @@ window.addEventListener('resize',()=>{render();postHeight()});
 window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.type==='kvnradar-language'){language=e.data.lang==='ru'?'ru':'en';updateLang();postHeight()}});
 if(window.parent!==window){try{language=window.parent.KVNI18N?.lang()==='ru'?'ru':'en'}catch(_){}}
 updateLang();loadReport();
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(postHeight).observe(document.body);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(postHeight).observe(document.querySelector('main'));
 </script>
 </body>
 </html>
