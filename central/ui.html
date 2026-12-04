@@ -36,10 +36,8 @@
 
     <main>
       <section id="page-overview" class="page active private-overview">
-        <div class="toolbar surface page-hero">
-          <div class="page-hero-copy"><h1 data-i18n-key="hero.overview.title">Overview</h1><p data-i18n-key="hero.overview.description">Current service health across monitored locations.</p></div>
-        </div>
         <div class="private-overview-head">
+          <h2>Services</h2>
           <div class="overview-controls"><label class="overview-search-label"><span id="overview-search-label">Search servers</span><input id="overview-search" type="search" placeholder="Server name" autocomplete="off"></label><div class="legend" role="group" aria-label="Filter services"><button type="button" data-overview-filter="healthy" aria-pressed="false"><i class="legend-dot up"></i><span data-filter-label="healthy">Operational</span></button><button type="button" data-overview-filter="degraded" aria-pressed="false"><i class="legend-dot degraded"></i><span data-filter-label="degraded">Degraded</span></button><button type="button" data-overview-filter="outage" aria-pressed="false"><i class="legend-dot down"></i><span data-filter-label="outage">Outage</span></button><button type="button" data-overview-filter="unknown" aria-pressed="false"><i class="legend-dot missing"></i><span data-filter-label="unknown">No data</span></button><button type="button" data-overview-filter="excluded" aria-pressed="false"><i class="legend-dot excluded"></i><span data-filter-label="excluded">Excluded</span></button></div></div>
           <div class="private-meta"><span id="live-dot" class="dot"></span><span id="updated-at">Updating status…</span></div>
         </div>
