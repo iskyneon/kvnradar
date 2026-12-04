@@ -175,7 +175,7 @@ The authenticated administration interface includes these sections:
 
 ## Reports
 
-The **Reports** section uses the application's stored monitoring history, not external analytics or simulated data. Choose **7, 30 or 60 days**, a monitored resource, a probe agent and an optional server-name search. **Apply** updates the report; **Reset** restores the 30-day, all-resources and all-agents view. Clicking an agent in **Agent performance** also selects it. **Export CSV** downloads the daily statistics for the selected period and filters.
+The **Reports** section is a native part of the authenticated administration interface, sharing the application's navigation, localization and modal dialogs; it does not use an iframe or a standalone document. Its statistics come from the application's stored monitoring history, not external analytics or simulated data. Choose **7, 30 or 60 days**, a monitored resource, a probe agent and an optional server-name search. **Apply** updates the report; **Reset** restores the 30-day, all-resources and all-agents view. Clicking an agent in **Agent performance** also selects it. **Export CSV** downloads the daily statistics for the selected period and filters.
 
 | Metric / view | Interpretation |
 |---|---|
@@ -434,7 +434,7 @@ python3 tests/smoke.py
 python3 scripts/check-release.py .
 ```
 
-Node.js is needed for optional local syntax checking only; it is **not** required to run the central container or to install an agent. The end-to-end `tests/smoke.py` script builds and launches the Go agent, Python Central service and a temporary local HTTPS fixture. It exercises full, short and interrupted responses, pending-event persistence, agent restart, Central acknowledgements and SQLite storage. It requires Go 1.23+ and OpenSSL. Tests use only local fixtures and cannot validate real-world network censorship behavior.
+For Reports frontend checks, run `node --check central/static/reports.js`; its CSS is scoped to the Reports page and event details open through the shared native dialog. Node.js is needed for optional local syntax checking only; it is **not** required to run the central container or to install an agent. The end-to-end `tests/smoke.py` script builds and launches the Go agent, Python Central service and a temporary local HTTPS fixture. It exercises full, short and interrupted responses, pending-event persistence, agent restart, Central acknowledgements and SQLite storage. It requires Go 1.23+ and OpenSSL. Tests use only local fixtures and cannot validate real-world network censorship behavior.
 
 ## Repository layout
 
