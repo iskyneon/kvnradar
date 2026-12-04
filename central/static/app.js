@@ -248,7 +248,7 @@ function renderHistory(records=historyRecords){
 }
 
 function render(){renderOverview(); renderHosts(); renderAgents(); renderBlocklists(); decorate();}
-function showPage(page){if(!['overview','hosts','agents','blocklists','inspect','history','settings'].includes(page)) page='overview'; current=page; document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+page)); document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active', b.dataset.page===page)); location.hash=page; if(page==='history' && hasLoaded) loadHistory(); if(page==='settings') window.KVNSettings?.load(); if(page==='inspect') window.KVNInspect?.load();}
+function showPage(page){if(!['overview','hosts','agents','blocklists','inspect','history','reports','settings'].includes(page)) page='overview'; current=page; document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+page)); document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active', b.dataset.page===page)); location.hash=page; if(page==='history' && hasLoaded) loadHistory(); if(page==='settings') window.KVNSettings?.load(); if(page==='inspect') window.KVNInspect?.load();}
 async function updateAgentShort(id, reset=false){
   const input=[...document.querySelectorAll('[data-agent-short]')].find(x=>x.dataset.agentShort===id);
   const short_name=reset?'':String(input?.value||'').trim().toUpperCase();
