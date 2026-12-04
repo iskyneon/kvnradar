@@ -6,7 +6,7 @@
 
 KVNRadar monitors reachability, DNS resolution, TCP connectivity, TLS, HTTP(S), content-transfer anomalies and network routes from multiple independent Linux locations. A central Python service coordinates lightweight Go agents, stores results in SQLite and provides an authenticated web dashboard. Agents pull tasks from central; no VPN or inbound agent listener is required.
 
-![version](https://img.shields.io/badge/version-0.8.2-blue)
+![version](https://img.shields.io/badge/version-0.8.3-blue)
 ![platform](https://img.shields.io/badge/platform-Linux-informational)
 ![architecture](https://img.shields.io/badge/agent-amd64%20%7C%20arm64-informational)
 ![docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
@@ -158,7 +158,9 @@ The remote installer prompts for the token without echoing it and validates the 
 
 ## Dashboard
 
-The authenticated administration interface includes these sections:
+The authenticated administration interface uses the same white **page heading card** in all eight sections: a title and short description on the left, and a primary action on the right where applicable (for example **Add host** or **Add source**). Search, filters and other controls remain separate below the heading. The layout and spacing are consistent in English and Russian, including smaller screens.
+
+The available sections are:
 
 | Section | What you can do |
 |---|---|

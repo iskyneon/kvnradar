@@ -612,7 +612,7 @@ def readonly_environment():
     for key,value in (('SMTP_HOST',smtp_host),('SMTP_PORT',smtp_port),
                       ('SMTP_TLS_MODE',smtp_mode),('SMTP_FROM',smtp_from)):
         result.append({'key':key,'value':value,'source':'environment' if key in os.environ else 'default'})
-    return {'version':'0.8.2','entries':result,
+    return {'version':'0.8.3','entries':result,
             'maintenance':maintenance_status(),
             'notifications':{'compass':bool(os.getenv('COMPASS_BASE_URL') and os.getenv('COMPASS_BOT_TOKEN') and os.getenv('COMPASS_GROUP_ID')),
                              'telegram':bool(os.getenv('TELEGRAM_TOKEN') and os.getenv('TELEGRAM_CHAT_ID')),

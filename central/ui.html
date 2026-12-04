@@ -36,8 +36,10 @@
 
     <main>
       <section id="page-overview" class="page active private-overview">
+        <div class="toolbar surface page-hero">
+          <div class="page-hero-copy"><h1 data-i18n-key="hero.overview.title">Overview</h1><p data-i18n-key="hero.overview.description">Current service health across monitored locations.</p></div>
+        </div>
         <div class="private-overview-head">
-          <h2>Services</h2>
           <div class="overview-controls"><label class="overview-search-label"><span id="overview-search-label">Search servers</span><input id="overview-search" type="search" placeholder="Server name" autocomplete="off"></label><div class="legend" role="group" aria-label="Filter services"><button type="button" data-overview-filter="healthy" aria-pressed="false"><i class="legend-dot up"></i><span data-filter-label="healthy">Operational</span></button><button type="button" data-overview-filter="degraded" aria-pressed="false"><i class="legend-dot degraded"></i><span data-filter-label="degraded">Degraded</span></button><button type="button" data-overview-filter="outage" aria-pressed="false"><i class="legend-dot down"></i><span data-filter-label="outage">Outage</span></button><button type="button" data-overview-filter="unknown" aria-pressed="false"><i class="legend-dot missing"></i><span data-filter-label="unknown">No data</span></button><button type="button" data-overview-filter="excluded" aria-pressed="false"><i class="legend-dot excluded"></i><span data-filter-label="excluded">Excluded</span></button></div></div>
           <div class="private-meta"><span id="live-dot" class="dot"></span><span id="updated-at">Updating status…</span></div>
         </div>
@@ -45,7 +47,7 @@
       </section>
 
       <section id="page-hosts" class="page">
-        <div class="toolbar surface host-page-heading"><div><strong id="hosts-heading">Hosts</strong><div class="toolbar-meta" id="hosts-description">Manage monitored hosts. Pause monitoring without losing configuration or history.</div></div><button type="button" class="pill-btn primary" id="add-host">+ Add host</button></div>
+        <div class="toolbar surface page-hero host-page-heading"><div class="page-hero-copy"><h1 id="hosts-heading">Hosts</h1><p id="hosts-description">Manage monitored hosts. Pause monitoring without losing configuration or history.</p></div><button type="button" class="pill-btn primary page-hero-action" id="add-host">+ Add host</button></div>
         <div class="toolbar surface">
           <label class="search-box"><span data-icon="search"></span><input id="host-search" placeholder="Search by name, host or IP"></label>
           <select id="host-filter">
@@ -60,11 +62,12 @@
       </section>
 
       <section id="page-agents" class="page">
+        <div class="toolbar surface page-hero"><div class="page-hero-copy"><h1 data-i18n-key="hero.agents.title">Agents</h1><p data-i18n-key="hero.agents.description">Monitoring locations, connections and agent management.</p></div></div>
         <div id="agents-list" class="simple-grid"></div>
       </section>
 
       <section id="page-blocklists" class="page">
-        <div class="toolbar surface"><div><strong id="blocklists-heading">Blocklist sources</strong><div class="toolbar-meta" id="blocklists-description">Manage downloaded RIP/RDO feeds.</div></div><button type="button" class="pill-btn primary" id="add-blocklist-source">+ Add source</button></div>
+        <div class="toolbar surface page-hero"><div class="page-hero-copy"><h1 id="blocklists-heading">Blocklist sources</h1><p id="blocklists-description">Manage downloaded RIP/RDO feeds.</p></div><button type="button" class="pill-btn primary page-hero-action" id="add-blocklist-source">+ Add source</button></div>
         <div class="metrics-row" id="feed-stats"></div>
         <div id="feed-sources" class="simple-grid"></div>
         <section class="soft-card">
@@ -74,7 +77,7 @@
       </section>
 
       <section id="page-inspect" class="page">
-        <div class="toolbar surface"><div><strong id="inspect-heading">Inspect</strong><div class="toolbar-meta" id="inspect-description">Check any host or IP against cached RIP/RDO blocklists and run connectivity probes from Central or a selected agent.</div></div></div>
+        <div class="toolbar surface page-hero"><div class="page-hero-copy"><h1 id="inspect-heading">Inspect</h1><p id="inspect-description">Check any host or IP against cached RIP/RDO blocklists and run connectivity probes from Central or a selected agent.</p></div></div>
         <section class="soft-card inspect-panel">
           <form id="inspect-form" autocomplete="off">
             <div class="inspect-inputs">
@@ -101,6 +104,7 @@
       </section>
 
       <section id="page-history" class="page">
+        <div class="toolbar surface page-hero"><div class="page-hero-copy"><h1 data-i18n-key="hero.history.title">History</h1><p data-i18n-key="hero.history.description">Stored measurements and notification delivery failures.</p></div></div>
         <div class="toolbar surface">
           <select id="history-resource"><option value="">All resources</option></select>
           <button class="pill-btn" id="history-refresh"><span data-icon="refresh-cw"></span>Refresh</button>
@@ -122,7 +126,7 @@
         <div class="reports-root" id="reports-root">
           <div class="reports-main">
 <div id="reports-report-error" class="report-error" role="alert" hidden></div>
- <div class="page-head"><div><h1 data-i18n="title">Reports</h1><p data-i18n="lead">Operational statistics, network blocks and service health in one place.</p></div></div>
+ <div class="toolbar surface page-hero"><div class="page-hero-copy"><h1 data-i18n="title">Reports</h1><p data-i18n="lead">Operational statistics, network blocks and service health in one place.</p></div></div>
  <div class="toolbar">
   <div class="tool"><label data-i18n="period">Period</label><div class="period"><button class="period-btn" data-days="7">7D</button><button class="period-btn active" data-days="30">30D</button><button class="period-btn" data-days="60">60D</button></div></div>
   <div class="tool"><label for="reports-resource" data-i18n="resource">Resource</label><select id="reports-resource"><option value="all">All resources</option></select></div>
@@ -158,7 +162,7 @@
       </section>
 
       <section id="page-settings" class="page">
-        <div class="settings-title"><h2 data-i18n-key="settings.title">Settings</h2><p data-i18n-key="settings.description">Language preferences and read-only runtime configuration.</p></div>
+        <div class="toolbar surface page-hero"><div class="page-hero-copy"><h1 data-i18n-key="settings.title">Settings</h1><p data-i18n-key="settings.description">Language preferences and read-only runtime configuration.</p></div></div>
         <div class="settings-grid">
           <section class="soft-card settings-panel">
             <h3 data-i18n-key="settings.language">Interface language</h3>
@@ -181,7 +185,7 @@
         </div>
       </section>
     </main>
-    <footer class="app-footer" aria-label="KVNRadar version">KVNRadar <span>v0.8.2</span></footer>
+    <footer class="app-footer" aria-label="KVNRadar version">KVNRadar <span>v0.8.3</span></footer>
   </div>
 
   <dialog id="blocklist-dialog" class="modal">
