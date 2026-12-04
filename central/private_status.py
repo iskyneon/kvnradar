@@ -28,6 +28,10 @@ def state_for(status):
     s = str(status or '')
     if s == 'SHORT_RESPONSE' or s.startswith(('INCONCLUSIVE', 'NOT_TESTABLE')):
         return 'degraded'
+    # A successfully negotiated TLS connection with a certificate nearing expiry
+    # is reachable. Legacy agents stored this advisory as a measurement status.
+    if s == 'TLS_CERT_EXPIRING':
+        return 'healthy'
     if s.startswith('OK_'):
         return 'healthy'
     return 'outage'
