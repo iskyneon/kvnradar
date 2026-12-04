@@ -16,6 +16,13 @@ function state(s){return Object.prototype.hasOwnProperty.call(stateText,s)?s:'un
 function render(data){
  lastOverview=data;updateOverviewControls();
  const services=Array.isArray(data.services)?data.services:[];
+ const timelineEnd=new Date(data.generated_at);
+ const timelineNow=Number.isNaN(timelineEnd.getTime())?new Date():timelineEnd;
+ const timelineStart=timelineNow.getTime()-24*60*60*1000;
+ const timeLocale=window.KVNI18N?.locale()||'en-US';
+ const clockAt=ms=>new Date(ms).toLocaleTimeString(timeLocale,{hour:'2-digit',minute:'2-digit',hour12:false});
+ const datedAt=ms=>new Date(ms).toLocaleString(timeLocale,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+ const axisLabels=Array.from({length:9},(_,i)=>`<span class="axis-time" style="left:${i*12.5}%">${esc(clockAt(timelineStart+i*3*3600000))}</span>`).join('');
  const visible=services.filter(s=>(!overviewFilter || (overviewFilter==='excluded'?hasExcluded(s):state(s.status)===overviewFilter)) && (!overviewQuery || String(s.name||'').toLocaleLowerCase().includes(overviewQuery) || String(s.description||'').toLocaleLowerCase().includes(overviewQuery)));
  const overall=services.length?state(data.overall):'unknown';
  const [title,subtitle]=services.length?labels[overall]:['Нет активных сервисов','Нет активных ресурсов мониторинга'];
@@ -45,7 +52,7 @@ function render(data){
    }
    return `<span class="check-group"><strong>${code}</strong>${hosting.map(h=>{const t=state(h.status); const symbol=t==='healthy'?'✓':t==='degraded'?'!':t==='outage'?'×':'–'; return `<span class="hosting-chip ${t}" title="${T(stateText[t])}">${esc(String(h.code||'').slice(0,6))} <b>${symbol}</b></span>`}).join('')||'<span class="hosting-chip unknown">—</span>'}</span>`;
   }).join('');
-  return `<article class="service"><div class="service-head"><div><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p></div><div class="service-controls"><div class="status ${current}">${T(stateText[current])}</div>${s.id!=null?`<button type="button" class="service-details-btn" data-action="details" data-id="${esc(s.id)}" aria-label="${esc(T('Details')+' — '+s.name)}">${T('Details')}</button>`:''}</div></div>${matrix?`<div class="check-matrix" aria-label="${T('Проверки по хостингам')}">${matrix}</div>`:''}<div class="timeline" aria-label="${T('История за 24 часа')}">${ticks.map((v,i)=>`<span class="tick ${state(v)}" title="${48-i}–${47-i} ${T('интервалов назад')}: ${T(stateText[state(v)])}"></span>`).join('')}</div><div class="axis"><span>${T('24 часа назад')}</span><span>${T('Сейчас')}</span></div></article>`;
+  return `<article class="service"><div class="service-head"><div><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p></div><div class="service-controls"><div class="status ${current}">${T(stateText[current])}</div>${s.id!=null?`<button type="button" class="service-details-btn" data-action="details" data-id="${esc(s.id)}" aria-label="${esc(T('Details')+' — '+s.name)}">${T('Details')}</button>`:''}</div></div>${matrix?`<div class="check-matrix" aria-label="${T('Проверки по хостингам')}">${matrix}</div>`:''}<div class="timeline" aria-label="${T('История за 24 часа')}">${ticks.map((v,i)=>{const start=timelineStart+i*1800000;const end=timelineStart+(i+1)*1800000;const period=i===47?`${overviewText('Now','Сейчас')}: ${datedAt(timelineNow.getTime())}`:`${datedAt(start)} – ${datedAt(end)}`;return `<span class="tick ${state(v)}" title="${esc(period+' · '+T(stateText[state(v)]))}"></span>`}).join('')}</div><div class="axis" aria-label="${overviewText('Local time','Местное время')}">${axisLabels}</div></article>`;
  }).join('')||`<div class="empty">${overviewFilter||overviewQuery?overviewText('No matching servers','Серверы не найдены'):T('Нет активных ресурсов')}</div>`;
  const d=new Date(data.generated_at);$('updated-at').textContent=isNaN(d.getTime())?T('Данные получены'):T('Обновлено ')+d.toLocaleTimeString(window.KVNI18N?.locale()||'en-US',{hour:'2-digit',minute:'2-digit'});
  $('live-dot').className='dot ok';
