@@ -150,9 +150,9 @@ func probe(t Target) Event {
 			if len(state.PeerCertificates) > 0 {
 				e.Details["cert_expires_at"] = state.PeerCertificates[0].NotAfter.UTC().Format(time.RFC3339)
 				e.Details["cert_days_left"] = int(time.Until(state.PeerCertificates[0].NotAfter).Hours() / 24)
-				if time.Until(state.PeerCertificates[0].NotAfter) < 14*24*time.Hour {
-					e.Status = "TLS_CERT_EXPIRING"
-				}
+				// Certificate lifetime is diagnostic metadata, not a failed TLS probe.
+				// tls.DialWithDialer already validates the certificate chain and dates.
+				// A near-expiry advisory must not change a successful OK_TLS result.
 			}
 			conn.Close()
 		}
