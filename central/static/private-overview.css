@@ -62,7 +62,7 @@
 @media(max-width:720px){#page-overview .service-controls{gap:8px}#page-overview .service-details-btn{padding:7px 10px}}
 
 /* Interactive legend and server search */
-#page-overview .overview-controls{display:flex;flex:1;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+#page-overview .overview-controls{display:flex;flex:1;align-items:center;justify-content:flex-start;gap:14px;flex-wrap:nowrap;min-width:0}
 #page-overview .overview-search-label{display:flex;align-items:center;gap:8px;color:#b5bbb8;font-size:12px}
 #page-overview #overview-search{border:1px solid #3a4440;border-radius:10px;background:#151b18;color:#f5f5f5;font:inherit;font-size:12px;padding:9px 12px;min-width:150px;width:170px;max-width:100%}
 #page-overview #overview-search:focus-visible,#page-overview .legend button:focus-visible{outline:2px solid #59a9ff;outline-offset:2px}
@@ -70,3 +70,18 @@
 #page-overview .legend button:hover{border-color:#555}
 #page-overview .legend button[aria-pressed=true]{color:#fff;background:#232c27;border-color:#6c8c79}
 @media(max-width:760px){#page-overview .overview-controls{justify-content:flex-start}#page-overview .overview-search-label{width:100%}#page-overview #overview-search{flex:1;width:100%}}
+
+/* Overview retains its own compact Services heading; filters stay in one row on desktop. */
+#page-overview .private-overview-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:22px}
+#page-overview .overview-search-label{flex:none;white-space:nowrap}
+#page-overview .private-overview-head .legend{min-width:0;gap:5px 8px;justify-content:flex-start}
+#page-overview .private-meta{justify-self:end}
+@media(max-width:1150px){
+  #page-overview .private-overview-head{grid-template-columns:minmax(0,1fr) auto;row-gap:14px}
+  #page-overview .overview-controls{grid-column:1/-1;grid-row:2;justify-content:flex-start}
+}
+@media(max-width:760px){
+  #page-overview .overview-controls{flex-wrap:wrap;gap:10px}
+  #page-overview .overview-search-label{width:100%;white-space:normal}
+  #page-overview .private-overview-head .legend{width:100%}
+}
