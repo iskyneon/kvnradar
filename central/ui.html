@@ -25,6 +25,7 @@
         <button data-page="blocklists" class="nav-link">Blocklists</button>
         <button data-page="inspect" class="nav-link" data-i18n-key="nav.inspect">Inspect</button>
         <button data-page="history" class="nav-link">History</button>
+        <button data-page="reports" class="nav-link" data-i18n-key="nav.reports">Reports</button>
         <button data-page="settings" class="nav-link">Settings</button>
       </nav>
 
@@ -116,6 +117,11 @@
           <nav id="notification-failures-pages" class="history-pagination" aria-label="Notification failure pages"></nav>
         </section>
       </section>
+      <section id="page-reports" class="page" aria-label="Reports">
+        <iframe id="reports-frame" class="reports-frame" title="KVNRadar Reports"
+                loading="lazy" referrerpolicy="same-origin" aria-label="Monitoring reports"></iframe>
+      </section>
+
       <section id="page-settings" class="page">
         <div class="settings-title"><h2 data-i18n-key="settings.title">Settings</h2><p data-i18n-key="settings.description">Language preferences and read-only runtime configuration.</p></div>
         <div class="settings-grid">
@@ -140,7 +146,7 @@
         </div>
       </section>
     </main>
-    <footer class="app-footer" aria-label="KVNRadar version">KVNRadar <span>v0.7.0</span></footer>
+    <footer class="app-footer" aria-label="KVNRadar version">KVNRadar <span>v0.8.0</span></footer>
   </div>
 
   <dialog id="blocklist-dialog" class="modal">
