@@ -1,6 +1,6 @@
 # KVNRadar
 
-![KVNRadar — Product Tour](assets/KVNRadar-v0.8.3-tour.gif)
+![KVNRadar — Product Tour](assets/KVNRadar-v0.6.5-tour.gif)
 
 **Self-hosted distributed infrastructure monitoring and network-blocking diagnostics.**
 
