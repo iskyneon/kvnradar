@@ -6,7 +6,7 @@
 
 KVNRadar monitors reachability, DNS resolution, TCP connectivity, TLS, HTTP(S), content-transfer anomalies and network routes from multiple independent Linux locations. A central Python service coordinates lightweight Go agents, stores results in SQLite and provides an authenticated web dashboard. Agents pull tasks from central; no VPN or inbound agent listener is required.
 
-![version](https://img.shields.io/badge/version-0.7.0-blue)
+![version](https://img.shields.io/badge/version-0.8.0-blue)
 ![platform](https://img.shields.io/badge/platform-Linux-informational)
 ![architecture](https://img.shields.io/badge/agent-amd64%20%7C%20arm64-informational)
 ![docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
@@ -22,6 +22,7 @@ KVNRadar monitors reachability, DNS resolution, TCP connectivity, TLS, HTTP(S), 
 - [Quick start](#quick-start)
 - [Agent installation](#agent-installation)
 - [Dashboard](#dashboard)
+- [Reports](#reports)
 - [Blocklist source management](#blocklist-source-management)
 - [Inspect: on-demand diagnostics](#inspect-on-demand-diagnostics)
 - [Screenshots](#screenshots)
@@ -47,6 +48,7 @@ KVNRadar monitors reachability, DNS resolution, TCP connectivity, TLS, HTTP(S), 
 | **Distributed checks** | ICMP, DNS, TCP, TLS, HTTP/HTTPS, content-transfer diagnostics and traceroute from independent agents |
 | **Monitoring lifecycle** | Add/edit hosts; pause or resume monitoring without deleting configuration or measurement history |
 | **Overview** | Per-service state, interactive status/EXC filters, server-name search, RIP/RDO badges, agent checks, 24-hour timeline with local clock labels and **Details** dialog |
+| **Reports** | Interactive 7/30/60-day monitoring statistics, per-agent SLA, blocklist observations, grouped outage episodes, resource rankings and CSV export |
 | **Blocklists** | Independently maintained RIP (IP/CIDR) and RDO (domain) feeds; manage sources, trigger immediate rechecks and view current matches by resource display name |
 | **RIP exclusions** | Per-resource `rip_exempt` produces blue `EXC` while retaining independent RDO checks |
 | **Agents** | Two-character display labels, manual alias reset and agent removal with persistent Central-side access revocation |
@@ -156,7 +158,7 @@ The remote installer prompts for the token without echoing it and validates the 
 
 ## Dashboard
 
-The admin UI is a single native application with seven sections:
+The authenticated administration interface includes these sections:
 
 | Section | What you can do |
 |---|---|
@@ -166,9 +168,30 @@ The admin UI is a single native application with seven sections:
 | **Inspect** | Look up any hostname or IP against cached RIP/RDO lists. Without the agent option, Central runs TCP, TLS, HTTPS and DPI / Content checks immediately; with it, the selected agent receives a one-time queued task. |
 | **Blocklists** | Manage downloaded IP/CIDR and domain sources, see current RIP/RDO matches and use **Check now** to rescan all enabled hosts against cached feeds. |
 | **History** | Filter and inspect recorded measurements by resource. |
+| **Reports** | Analyse RIP/RDO block observations, probe successes, failures and warnings, outage episodes and per-agent SLA across 7, 30 or 60 days; export filtered daily CSV summaries. |
 | **Settings** | Switch English/Russian, inspect read-only runtime configuration and SQLite maintenance status, and explicitly clear stored history. |
 
 **Pause vs delete:** Pausing sets `resources.enabled=false` and stops scheduling checks for that resource, including central RIP/RDO scans. The resource, check configuration, RIP exception setting and existing measurement history remain in SQLite. Resume enables monitoring again. The Overview intentionally shows active resources; paused resources remain manageable under Hosts → Disabled.
+
+## Reports
+
+The **Reports / Отчёты** section uses the application's stored monitoring history, not external analytics or simulated data. Choose **7, 30 or 60 days**, a monitored resource, a probe agent and an optional server-name search. **Apply / Применить** updates the report; **Reset / Сбросить** restores the 30-day, all-resources and all-agents view. Clicking an agent in **Agent performance** also selects it. **Export CSV / Экспорт CSV** downloads the daily statistics for the selected period and filters.
+
+| Metric / view | Interpretation |
+|---|---|
+| **SLA** | **Successful checks ÷ (successful + warning + failed checks) × 100%**, calculated from recorded probe outcomes during the selected period. Missing measurements are not counted as either successes or failures |
+| **Successful checks** | Probe measurements whose status starts with `OK_`, plus legacy `TLS_CERT_EXPIRING` results from successfully established TLS sessions |
+| **Warnings** | Non-conclusive or advisory measurements such as `SHORT_RESPONSE`, `INCONCLUSIVE`, `NOT_TESTABLE` or `STALE` |
+| **Outage episodes** | Consecutive failed measurements grouped for each agent, monitored resource and reachability check. This counts observed failure runs, not downtime minutes |
+| **RIP / RDO block observations** | Each `BAN` in stored central RIP/RDO scan history contributes one observation for that check. Repeated `BAN` scans are not counted as distinct censorship incidents |
+| **Check results by day** | The daily proportion of successful, warning and failed agent measurements |
+| **Agent performance** | Total checks, results, SLA and a color-coded result distribution for each agent |
+| **Most affected resources** | Resources ranked by the number of failed measurements under the chosen filters |
+| **Recent notable events** | Observed failure/recovery transitions, warning transitions and new RIP/RDO BAN transitions |
+
+**Color semantics:** cherry/red indicates detected blocks and failed probes; amber indicates warnings; green denotes successful checks and SLA. Neutral gray indicates missing data. RIP/RDO scans run on **Central**, not on individual agents: the selected agent affects probe statistics but does **not** change central blocklist observations.
+
+Data are read from SQLite `measurements` and `central_resource_check_history`. Daily CSV exports contain aggregated rows by date, resource and agent; the file contains no tokens, passwords or raw probe payloads. Deleted resources and purged history cannot be reconstructed by Reports. The first failed observation within a period can start an episode even when an earlier failure occurred before the period boundary.
 
 ## Blocklist source management
 
@@ -328,7 +351,7 @@ By default the central service schedules a SQLite `VACUUM` every **86,400 second
 | Category | Current behavior |
 |---|---|
 | Regular `measurements` | No automatic age-based pruning; removed by **Clear History** |
-| Central RIP/RDO check history | Pruned after **90 days** during central checks; **Clear History** removes remaining history |
+| Central RIP/RDO check history | Pruned after **90 days** during central checks; **Clear History** removes remaining history. Reports can analyse at most **60 days** of this history |
 | Failed notification deliveries | Latest **5,000** retained in SQLite; latest **250** displayed; **Clear History** removes these rows |
 | UI measurement history | At most **250** selected records, **15 per page**; a display/query limit, not database retention |
 | Inspect jobs | Automatically expire; **Clear History** deletes stored jobs, including pending ones |
@@ -363,6 +386,7 @@ sudo journalctl -u kvnradar-agent -n 100 --no-pager
 - **Central Inspect cannot probe an address:** Central direct TCP/TLS/HTTPS/DPI checks refuse non-public IP destinations. Use an authorized agent in that network for private targets. Agent tasks may take several sync cycles.
 - **Removed agent still attempts sync:** the registry revocation is persistent; Central rejects the old token even if the agent binary and configuration remain on its host. Stop the agent service and remove the retired token from the local private credentials.
 - **Incomplete History:** a paused check, offline agent or stale sample is different from a 250-record UI history limit. The underlying measurements may still be in SQLite. **Clear History** permanently deletes the stored history categories described above.
+- **Reports show fewer checks than expected:** statistics include only stored measurements within the selected 7/30/60-day period. Missing agent uploads, removed resources, and cleared history cannot be counted. Central RIP/RDO data comes from separate scan history, independently of the agent filter.
 - **Large database / slow Settings:** VACUUM reclaims unused pages but does not prune active measurements. Inspect the maintenance statistics, allow free space for SQLite rebuilding, and back up before clearing history. The current maintenance status request counts rows in history tables, which can be expensive on large databases.
 - **VACUUM errors:** inspect **Settings → Database maintenance** and `docker compose logs --tail=100 central` for `SQLite VACUUM failed`. Check disk space and concurrent database activity.
 
@@ -392,7 +416,7 @@ Central implements `/health`, but the standard Nginx **agent-sync port** exposes
 
 - **Keep private:** `.env`, `auth/users`, `config/agents.json`, per-agent `agent.json`, `certs/privkey.pem`, SQLite databases, cached blocklists and backups.
 - Use a **different long random token for every agent**. A display short name never becomes an authentication identity. Removing an agent revokes the ID in Central's database but does not rewrite the read-only credentials file; decommission retired tokens separately.
-- Protect the admin service on TCP **9443** using HTTPS, Basic Auth and, preferably, firewall/IP restrictions. The dashboard has no MFA or separate user roles.
+- Protect the admin service on TCP **9443** using HTTPS, Basic Auth and, preferably, firewall/IP restrictions. The dashboard, Reports API and CSV export have no MFA or separate user roles.
 - Use trusted TLS certificates for both browser and agent connections; do not disable peer verification in production.
 - Remember that optional notification integrations send incident fields to their configured destination.
 - The standard deployment does not publish a public status page; do not expose a separate unauthenticated deployment inadvertently.
