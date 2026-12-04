@@ -1,6 +1,6 @@
 # KVNRadar
 
-![KVNRadar — Product Tour](assets/KVNRadar-v0.6.5-tour.gif)
+![KVNRadar — Product Tour](assets/KVNRadar-v0.8.3-tour.gif)
 
 **Self-hosted distributed infrastructure monitoring and network-blocking diagnostics.**
 
@@ -229,16 +229,19 @@ Agent jobs expire after **30 minutes**. An agent can have at most **three** pend
 
 ## Screenshots
 
+The product tour and screenshots use **illustrative monitoring data** rendered from KVNRadar's current interface. No production servers, credentials or customer information appear in these images.
+
 | Section / capability | Screenshot |
 |---|---|
-| Overview | [Status cards and RIP/RDO](assets/screenshots/01-overview.png) |
-| Resource Details | [Latency, events and check history](assets/screenshots/02-resource-details.png) |
-| Hosts | [Host list](assets/screenshots/03-hosts.png) · [Pause / Resume](assets/screenshots/04-host-controls.png) · [Add host](assets/screenshots/05-add-host.png) |
-| Agents | [Agent status and short names](assets/screenshots/06-agents.png) |
-| Blocklists | [Source health](assets/screenshots/07-blocklists.png) · [Add source](assets/screenshots/08-add-source.png) · [Edit source](assets/screenshots/09-edit-source.png) |
-| Inspect | [Form](assets/screenshots/10-inspect.png) · [Agent checks](assets/screenshots/11-inspect-agent-options.png) · [Queued](assets/screenshots/12-inspect-queued.png) · [Dispatched](assets/screenshots/13-inspect-sent.png) · [Results](assets/screenshots/14-inspect-results.png) |
-| History | [Recorded measurements](assets/screenshots/15-history.png) |
-| Settings | [Earlier settings screenshot: language and runtime configuration](assets/screenshots/16-settings.png) · [Russian UI](assets/screenshots/17-russian.png) |
+| Overview | [Service health, status legend and timeline](assets/screenshots/01-overview.png) |
+| Resource Insights | [Latency, checks and measurement history](assets/screenshots/02-resource-details.png) |
+| Hosts | [Monitored resources](assets/screenshots/03-hosts.png) · [Pause / Resume controls](assets/screenshots/04-host-controls.png) · [Add host](assets/screenshots/05-add-host.png) |
+| Agents | [Agent health, short names and management](assets/screenshots/06-agents.png) |
+| Blocklists | [RIP/RDO sources](assets/screenshots/07-blocklists.png) · [Add source](assets/screenshots/08-add-source.png) · [Host matches and immediate check](assets/screenshots/09-host-matches.png) |
+| Inspect | [Central probes](assets/screenshots/10-inspect-central.png) · [Agent probes](assets/screenshots/11-inspect-agent.png) · [Queued task](assets/screenshots/12-inspect-queued.png) · [Inspection results](assets/screenshots/13-inspect-results.png) |
+| History | [Recorded measurements](assets/screenshots/14-history.png) |
+| Reports | [Blocks, outages, success rates and SLA](assets/screenshots/15-reports.png) · [Event history dialog](assets/screenshots/16-reports-details.png) |
+| Settings | [Runtime configuration and SQLite maintenance](assets/screenshots/17-settings.png) · [Russian-language interface](assets/screenshots/18-russian.png) |
 
 ## Checks and status model
 
