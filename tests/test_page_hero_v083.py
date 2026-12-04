@@ -1,10 +1,10 @@
-"""The same page header component is present in all KVNRadar sections."""
+"""Seven sections share page-hero; Overview retains its compact status filter header."""
 from pathlib import Path
 import re
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-PAGES=('overview','hosts','agents','blocklists','inspect','history','reports','settings')
+PAGES=('hosts','agents','blocklists','inspect','history','reports','settings')
 
 class SharedPageHeroTests(unittest.TestCase):
     def test_all_pages_have_same_heading_component(self):
@@ -18,14 +18,23 @@ class SharedPageHeroTests(unittest.TestCase):
         self.assertIn('id="add-blocklist-source"',ui)
         self.assertIn('data-i18n-key="hero.agents.title"',ui)
         self.assertIn('data-i18n-key="hero.history.title"',ui)
-        self.assertIn('data-i18n-key="hero.overview.title"',ui)
+        overview=re.search(r'<section id="page-overview"\b[\s\S]*?(?=<section id="page-|</main>)',ui)
+        self.assertIsNotNone(overview)
+        self.assertIn('class="private-overview-head"',overview.group(0))
+        self.assertIn('<h2>Services</h2>',overview.group(0))
+        self.assertNotIn('page-hero',overview.group(0))
+        self.assertIn('id="overview-search"',overview.group(0))
 
     def test_unified_css_and_translations(self):
         css=(ROOT/'central/static/app.css').read_text(encoding='utf-8')
         i18n=(ROOT/'central/static/i18n.js').read_text(encoding='utf-8')
         self.assertIn('.page-hero.toolbar.surface',css)
         self.assertIn('#page-reports .reports-main{max-width:none',css)
-        for key in ('hero.overview.title','hero.overview.description','hero.agents.title',
+        overview_css=(ROOT/'central/static/private-overview.css').read_text(encoding='utf-8')
+        overview_js=(ROOT/'central/static/private-overview.js').read_text(encoding='utf-8')
+        self.assertIn('grid-template-columns:auto minmax(0,1fr) auto',overview_css)
+        self.assertIn("excluded:['Excluded','Исключение']",overview_js)
+        for key in ('hero.agents.title',
                     'hero.agents.description','hero.history.title','hero.history.description'):
             self.assertIn("'"+key+"'",i18n)
 
