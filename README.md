@@ -46,7 +46,7 @@ KVNRadar monitors reachability, DNS resolution, TCP connectivity, TLS, HTTP(S), 
 |---|---|
 | **Distributed checks** | ICMP, DNS, TCP, TLS, HTTP/HTTPS, content-transfer diagnostics and traceroute from independent agents |
 | **Monitoring lifecycle** | Add/edit hosts; pause or resume monitoring without deleting configuration or measurement history |
-| **Overview** | Per-service state, interactive status/EXC filters, server-name search, RIP/RDO badges, agent checks, 24-hour timeline and **Details** dialog |
+| **Overview** | Per-service state, interactive status/EXC filters, server-name search, RIP/RDO badges, agent checks, 24-hour timeline with local clock labels and **Details** dialog |
 | **Blocklists** | Independently maintained RIP (IP/CIDR) and RDO (domain) feeds; manage sources, trigger immediate rechecks and view current matches by resource display name |
 | **RIP exclusions** | Per-resource `rip_exempt` produces blue `EXC` while retaining independent RDO checks |
 | **Agents** | Two-character display labels, manual alias reset and agent removal with persistent Central-side access revocation |
@@ -160,7 +160,7 @@ The admin UI is a single native application with seven sections:
 
 | Section | What you can do |
 |---|---|
-| **Overview** | View active service health, per-agent check results, RIP/RDO/EXC badges and a 24-hour timeline. The status legend doubles as a filter (Operational, Degraded, Outage, No data, Excluded); click a selected status again to clear it. Search servers by name or description without altering monitoring. Use **Details** for history, checks and latency information. |
+| **Overview** | View active service health, per-agent check results, RIP/RDO/EXC badges and a 24-hour timeline with local-time labels (every 3 hours on desktop, every 6 hours on narrow screens). Hover over a timeline square for its exact local date/time range and status; the last square shows the current overall service state. The status legend doubles as a filter (Operational, Degraded, Outage, No data, Excluded); click a selected status again to clear it. Search servers by name or description without altering monitoring. Use **Details** for history, checks and latency information. |
 | **Hosts** | Use **Add host** to create a resource. Search/filter hosts, edit checks and assigned agents, set the RIP exception, or **Pause monitoring / Resume monitoring**. Delete a host when no longer needed. |
 | **Agents** | Inspect agent activity, manage two-character **Short names**, restore **Auto**, or **Delete** an agent and revoke its Central access. |
 | **Inspect** | Look up any hostname or IP against cached RIP/RDO lists. Without the agent option, Central runs TCP, TLS, HTTPS and DPI / Content checks immediately; with it, the selected agent receives a one-time queued task. |
@@ -252,7 +252,7 @@ The content probe records received bytes, the advertised Content-Length, HTTP st
 
 **Intentional alert policy:** `SHORT_RESPONSE` is shown as a warning in the dashboard but is treated as **non-alerting** by the incident notification logic. This is by design, not an omitted notification. A short legitimate response or a `STALL_16K` observation alone is not conclusive proof of network censorship.
 
-TLS checks can report `TLS_CERT_EXPIRING` for certificates with fewer than **14 days** remaining. ICMP uses two sequential pings. Traceroute is limited to **12 hops**.
+A successful TLS handshake reports `OK_TLS`. The agent includes the certificate expiration date (`cert_expires_at`) and remaining days (`cert_days_left`) in the probe details, even when the certificate expires within **14 days**. Near-expiry certificates do not by themselves change the TLS availability status or generate a failure alert. Historical `TLS_CERT_EXPIRING` results from older agents are interpreted as successful reachability checks. An invalid or expired certificate can still cause `TLS_FAIL`. ICMP uses two sequential pings. Traceroute is limited to **12 hops**.
 
 ## Agent synchronization and offline buffering
 
