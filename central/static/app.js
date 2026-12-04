@@ -348,6 +348,55 @@ function sendReportsLanguage(){const frame=$('reports-frame');if(frame?.contentW
 const reportsFrame=$('reports-frame');
 if(reportsFrame)reportsFrame.addEventListener('load',sendReportsLanguage);
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==reportsFrame?.contentWindow||e.data?.type!=='kvnradar-reports-height')return;const h=Number(e.data.height);if(Number.isFinite(h)&&h>=200&&h<=25000)reportsFrame.style.height=Math.ceil(h)+'px';});
+
+let lastReportDetails=null;
+function renderReportDetails(payload){
+  const ru=window.KVNI18N?.lang()==='ru';
+  const tt=(en,ruText)=>ru?ruText:en;
+  const dialog=$('reports-detail-dialog');
+  if(!dialog||!payload)return;
+  const known={eventOutage:['Outage','Недоступность','outage'],
+               eventRecovered:['Recovered','Восстановлено','recovered'],
+               eventBlock:['Blocklist BAN','Блокировка BAN','block'],
+               eventIssue:['Warning','Предупреждение','warning']};
+  const items=Array.isArray(payload.events)?payload.events.slice(0,100):[];
+  const valid=items.filter(x=>x&&typeof x==='object'&&Object.prototype.hasOwnProperty.call(known,x.type));
+  const counts={outage:0,recovered:0,agents:new Set()};
+  for(const item of valid){if(item.type==='eventOutage')counts.outage++;if(item.type==='eventRecovered')counts.recovered++;if(item.agent&&item.agent!=='Central')counts.agents.add(String(item.agent));}
+  $('reports-detail-eyebrow').textContent=tt('EVENT HISTORY','ИСТОРИЯ СОБЫТИЙ');
+  $('reports-detail-title').textContent=String(payload.resource||tt('Resource','Ресурс')).slice(0,160);
+  $('reports-detail-close').setAttribute('aria-label',tt('Close','Закрыть'));
+  const summary=[
+    [tt('Events','Событий'),valid.length],
+    [tt('Outages','Отказов'),counts.outage],
+    [tt('Recoveries','Восстановлений'),counts.recovered],
+    [tt('Agents','Агентов'),counts.agents.size]
+  ];
+  const cards='<div class="reports-event-summary">'+summary.map(([label,value])=>'<div class="reports-event-stat"><span>'+safe(label)+'</span><strong>'+safe(value)+'</strong></div>').join('')+'</div>';
+  const entries=valid.length?valid.map(item=>{
+    const [labelEn,labelRu,tone]=known[item.type];
+    const d=new Date(item.timestamp);
+    const when=Number.isFinite(d.getTime())?d.toLocaleString(window.KVNI18N?.locale()||'en-US',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+    return '<div class="reports-event-entry"><time>'+safe(when)+'</time><span class="reports-event-agent">'+safe(String(item.agent||'—').slice(0,80))+'</span><span class="reports-event-check">'+safe(String(item.check||'—').slice(0,50))+'</span><span class="reports-event-badge '+tone+'">'+safe(ru?labelRu:labelEn)+'</span></div>';
+  }).join(''):'<div class="empty">'+tt('No events available','Нет событий')+'</div>';
+  $('reports-detail-body').innerHTML=cards+'<div class="reports-event-list"><div class="reports-event-list-title">'+tt('Recorded transitions','Зафиксированные изменения состояния')+'</div>'+entries+'</div>';
+}
+const reportDetailDialog=$('reports-detail-dialog');
+if(reportDetailDialog){
+  $('reports-detail-close').onclick=()=>reportDetailDialog.close();
+  reportDetailDialog.addEventListener('click',event=>{if(event.target===reportDetailDialog)reportDetailDialog.close()});
+}
+window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==reportsFrame?.contentWindow||event.data?.type!=='kvnradar-report-detail')return;
+  if(current!=='reports')return;
+  const data=event.data;
+  if(!data||typeof data.resource!=='string'||!Array.isArray(data.events)||data.events.length>100)return;
+  lastReportDetails={resource:data.resource,events:data.events};
+  renderReportDetails(lastReportDetails);
+  if(reportDetailDialog&&!reportDetailDialog.open)reportDetailDialog.showModal();
+});
+document.addEventListener('kvnradar:language',()=>{if(reportDetailDialog?.open)renderReportDetails(lastReportDetails)});
+
 document.addEventListener('kvnradar:language',sendReportsLanguage);
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page)); $('add-host').onclick=()=>openForm(''); $('close-form').onclick=()=>$('host-dialog').close(); $('cancel-form').onclick=()=>$('host-dialog').close(); $('host-form').onsubmit=saveHost; $('close-detail').onclick=()=>$('detail-dialog').close(); $('detail-edit').onclick=()=>{$('detail-dialog').close(); openForm(currentDetail)}; $('host-search').oninput=e=>{search=e.target.value.trim(); renderHosts()}; $('host-filter').onchange=e=>{filter=e.target.value; renderHosts()}; $('history-resource').onchange=loadHistory; $('history-refresh').onclick=loadHistory; $('history-pages').addEventListener('click',e=>{const b=e.target.closest('[data-history-page]'); if(!b)return;const next=Number(b.dataset.historyPage);if(Number.isInteger(next)&&next>=1&&next<=Math.ceil(historyRecords.length/HISTORY_PAGE_SIZE)){historyPage=next;renderHistory();}}); showPage(location.hash.slice(1)||'overview'); decorate(); refresh(); setInterval(refresh,30000); document.addEventListener('kvnradar:language',()=>{if(hasLoaded){render();if(current==='history')loadHistory();}});
 
