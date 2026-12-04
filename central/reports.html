@@ -127,7 +127,7 @@ body{background:transparent}main{max-width:none;padding:12px 8px 36px}header{dis
   <section class="panel"><div class="panel-heading"><div><h2 data-i18n="impacted">Most affected resources</h2><p data-i18n="impactedSub">By failed measurement count in the period</p></div></div><div id="impact-list" class="impact"></div><div class="impact-detail" data-i18n="impactExplain">These rankings use recorded probe outcomes, not real-world downtime minutes. Missing agent data does not equal an outage.</div></section>
  </div>
 </main>
-<div class="drawer-backdrop" id="backdrop"><aside class="drawer" aria-label="Event details"><button class="drawer-close" id="close" data-i18n="close">Close ✕</button><h2 id="drawer-title"></h2><p id="drawer-lead"></p><div class="drawer-list" id="drawer-list"></div></aside></div>
+
 <script>
 'use strict';
 const dict={
@@ -250,7 +250,16 @@ function render(){const d=rowsFiltered(),central=centralFiltered(),daily=metricD
  el('events-body').querySelectorAll('[data-detail]').forEach(button=>button.onclick=()=>openDrawer(eventRows[+button.dataset.detail]));
  const impacted=servers.map(resource=>({name:resource.name,fail:sum(d.filter(r=>r.resource_id===resource.id),'fail'),warn:sum(d.filter(r=>r.resource_id===resource.id),'warn')})).filter(x=>x.fail+x.warn>0).sort((a,b)=>b.fail-a.fail).slice(0,5);const max=impacted[0]?.fail||1;el('impact-list').innerHTML=impacted.map((x,i)=>`<div class="impact-item"><div class="impact-no">${i+1}</div><div class="impact-text"><b>${esc(x.name)}</b><span>${format(x.warn)} ${tr('warnings').toLowerCase()}</span><div class="bar-bg" style="margin-top:7px"><div class="bar-fill" style="--bar:#e96e66;width:${Math.max(1,100*x.fail/max)}%"></div></div></div><div class="impact-num">${format(x.fail)}</div></div>`).join('')||`<div class="empty">${tr('noRows')}</div>`;
 }
-function openDrawer(event){el('drawer-title').textContent=event.server;el('drawer-lead').textContent=tr('detailIntro');const related=events.filter(x=>x.resource_id===event.resource_id).slice(0,6);el('drawer-list').innerHTML=related.map(x=>`<div class="drawer-event"><small>${eventDate(x)}, ${eventClock(x)} · ${esc(x.agent)}</small><b>${tr(x.type)} · ${esc(x.check)}</b></div>`).join('');el('backdrop').classList.add('open');}
+function openDrawer(event){
+ const related=events.filter(x=>x.resource_id===event.resource_id && inPeriod(x) &&
+   (agent==='all'||x.agent==='Central'||x.agent===agent)).slice(0,100);
+ if(window.parent!==window){
+   window.parent.postMessage({type:'kvnradar-report-detail',
+     resource:String(event.server||'').slice(0,160),
+     events:related.map(x=>({timestamp:x.timestamp,agent:x.agent,check:x.check,
+       type:x.type,server:x.server}))},window.location.origin);
+ }
+}
 function updateLang(){document.documentElement.lang=language;document.querySelectorAll('[data-i18n]').forEach(x=>{x.textContent=tr(x.dataset.i18n)});document.querySelectorAll('[data-nav]').forEach(x=>x.textContent=tr(x.dataset.nav));el('search').placeholder=tr('searchPlaceholder');const res=el('resource'),agentEl=el('agent');res.innerHTML=`<option value="all">${tr('allResources')}</option>`+servers.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');res.value=server;agentEl.innerHTML=`<option value="all">${tr('allAgents')}</option>`+agents.map(s=>`<option value="${esc(s)}">${esc(aliases[s]||s)} · ${esc(s)}</option>`).join('');agentEl.value=draft.agent;syncFilterInputs();render()}
 document.querySelectorAll('.period-btn').forEach(button=>button.onclick=()=>{draft.days=+button.dataset.days;syncFilterInputs()});
 el('resource').onchange=e=>{draft.server=e.target.value;refreshFilterButton()};
@@ -258,7 +267,7 @@ el('agent').onchange=e=>{draft.agent=e.target.value;refreshFilterButton()};
 el('agent-all').onclick=()=>applyFilters({agent:'all'});
 el('search').oninput=e=>{draft.query=e.target.value.trim();refreshFilterButton()};
 el('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyFilters()}});
-el('filter-action').onclick=()=>{if(el('filter-action').dataset.mode==='reset')resetFilters();else applyFilters()};el('close').onclick=()=>el('backdrop').classList.remove('open');el('backdrop').addEventListener('click',e=>{if(e.target===el('backdrop'))el('backdrop').classList.remove('open')});document.addEventListener('keydown',e=>{if(e.key==='Escape')el('backdrop').classList.remove('open')});
+el('filter-action').onclick=()=>{if(el('filter-action').dataset.mode==='reset')resetFilters();else applyFilters()};
 el('export').onclick=()=>{const data=[...rowsFiltered(),...centralFiltered().map(x=>({...x,success:0,warn:0,fail:0,episodes:0}))],cols=['date','resource_id','server','agent','rip','rdo','fail','warn','success','episodes'];const cell=v=>JSON.stringify(typeof v==='string'&&/^[=+@-]/.test(v)?'\''+v:v);const csv=[cols.join(','),...data.map(row=>cols.map(k=>cell(row[k])).join(','))].join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kvnradar-reports-'+days+'d.csv';a.click();URL.revokeObjectURL(url)};
 window.addEventListener('resize',()=>{render();postHeight()});
 window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.type==='kvnradar-language'){language=e.data.lang==='ru'?'ru':'en';updateLang();postHeight()}});
