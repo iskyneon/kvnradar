@@ -44,7 +44,11 @@
 #page-overview .tick.degraded{background:#e4b43f}
 #page-overview .tick.outage{background:#ea6962}
 #page-overview .tick.unknown{background:#333}
-#page-overview .axis{display:flex;justify-content:space-between;font-size:12px;color:#939393;margin-top:8px}
+#page-overview .axis{position:relative;height:22px;font-size:11px;color:#939393;margin-top:8px}
+#page-overview .axis-time{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+#page-overview .axis-time:first-child{transform:none}
+#page-overview .axis-time:last-child{transform:translateX(-100%)}
+@media(max-width:760px){#page-overview .axis-time:nth-child(even){display:none}}
 #page-overview .empty{padding:24px;text-align:center;color:#a4a4a4}
 @media(max-width:720px){#page-overview .private-overview-head h2{font-size:22px}#page-overview .service{padding:17px 14px}#page-overview .service h3{font-size:17px}#page-overview .check-group{flex-wrap:wrap;white-space:normal}#page-overview .timeline{gap:2px}#page-overview .tick{height:19px}}
 /* The old public publication flag is obsolete after disabling the public site. */
