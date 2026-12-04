@@ -158,7 +158,7 @@ The remote installer prompts for the token without echoing it and validates the 
 
 ## Dashboard
 
-The authenticated administration interface uses the same white **page heading card** in all eight sections: a title and short description on the left, and a primary action on the right where applicable (for example **Add host** or **Add source**). Search, filters and other controls remain separate below the heading. The layout and spacing are consistent in English and Russian, including smaller screens.
+The authenticated administration interface uses a consistent white **page heading card** in Hosts, Agents, Blocklists, Inspect, History, Reports and Settings: title and short description on the left, with a primary action on the right where applicable (for example **Add host** or **Add source**). **Overview** retains its purpose-built compact **Services** header with server search and an interactive status legend; its desktop controls stay aligned in one row. All layouts support English, Russian and smaller screens.
 
 The available sections are:
 
