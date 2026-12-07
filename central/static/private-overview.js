@@ -28,8 +28,16 @@ function render(data){
  const [title,subtitle]=services.length?labels[overall]:['Нет активных сервисов','Нет активных ресурсов мониторинга'];
  const banner=$('overall');
  if (banner) { banner.className='overall '+overall; banner.innerHTML=`<div class="overall-symbol">${overall==='healthy'?'✓':overall==='unknown'?'—':'!'}</div><div><h2>${T(title)}</h2><p>${T(subtitle)}</p></div>`; }
- const mark=document.querySelector('.brand-mark');
- if (mark) { const glyph=overall==='healthy' ? '<path d="M5 12h4l2-5 4 10 2-5h2"/>' : overall==='degraded' ? '<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>' : overall==='outage' ? '<path d="M12 3 22 20H2L12 3z"/><path d="M12 9v5m0 3h.01"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>'; const palette={healthy:['#e1f4e9','#22a95f'],degraded:['#fff0c8','#b78312'],outage:['#ffe0dd','#d3423b'],unknown:['#e9eeea','#87918a']}[overall]; mark.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${glyph}</svg>`; mark.dataset.status=overall; mark.style.backgroundColor=palette[0]; mark.style.color=palette[1]; }
+ // The navigation badge indicates the most severe resource, independently of
+ // the aggregate banner (which calls it an outage only if ALL resources are down).
+ const badge=document.querySelector('.brand-badge');
+ if(badge){
+  const states=new Set(services.map(service=>state(service.status)));
+  badge.dataset.status=services.length===0?'unknown':
+    states.has('outage')?'outage':
+    states.has('degraded')?'degraded':
+    states.has('unknown')?'unknown':'healthy';
+ }
 
  $('services').innerHTML=visible.map(s=>{
   const current=state(s.status);
@@ -57,7 +65,7 @@ function render(data){
  const d=new Date(data.generated_at);$('updated-at').textContent=isNaN(d.getTime())?T('Данные получены'):T('Обновлено ')+d.toLocaleTimeString(window.KVNI18N?.locale()||'en-US',{hour:'2-digit',minute:'2-digit'});
  $('live-dot').className='dot ok';
 }
-async function refresh(){try{const r=await fetch('/ui/api/private-status',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);render(await r.json())}catch(e){$('live-dot').className='dot error';$('updated-at').textContent=T('Ошибка обновления');const banner=$('overall');if(banner){banner.className='overall unknown';banner.innerHTML=`<div class="overall-symbol">!</div><div><h2>${T('Нет связи с мониторингом')}</h2><p>${T('Не удалось получить актуальные данные')}</p></div>`;}const mark=document.querySelector('.brand-mark');if(mark){mark.dataset.status='unknown';mark.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>';}}}
+async function refresh(){try{const r=await fetch('/ui/api/private-status',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);render(await r.json())}catch(e){$('live-dot').className='dot error';$('updated-at').textContent=T('Ошибка обновления');const banner=$('overall');if(banner){banner.className='overall unknown';banner.innerHTML=`<div class="overall-symbol">!</div><div><h2>${T('Нет связи с мониторингом')}</h2><p>${T('Не удалось получить актуальные данные')}</p></div>`;}const badge=document.querySelector('.brand-badge');if(badge)badge.dataset.status='unknown';}}
 const searchInput=$('overview-search');if(searchInput)searchInput.addEventListener('input',e=>{overviewQuery=e.target.value.trim().toLocaleLowerCase();if(lastOverview)render(lastOverview)});document.querySelectorAll('[data-overview-filter]').forEach(button=>button.addEventListener('click',()=>{overviewFilter=overviewFilter===button.dataset.overviewFilter?'':button.dataset.overviewFilter;if(lastOverview)render(lastOverview)}));
 refresh();setInterval(refresh,60000);document.addEventListener('kvnradar:language', refresh);document.addEventListener('kvnradar:agents-changed', refresh);
 

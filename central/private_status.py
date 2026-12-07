@@ -117,7 +117,9 @@ def collect(now=None, db_path=None):
         checks_by_id={}
         for r in resources:
             conf=json.loads(r['checks'])
-            checks_by_id[r['id']]={k:v for k,v in conf.items() if isinstance(v,dict) and v.get('enabled') is True and k != 'ssl_vpn'}
+            # Match compiled_targets(): legacy JSON may store enabled as 1, not only true.
+            # In particular, keep the separate http_plain -> HTTP matrix entry.
+            checks_by_id[r['id']]={k:v for k,v in conf.items() if isinstance(v,dict) and v.get('enabled') and k != 'ssl_vpn'}
         targets=[rid+'--'+kind for rid,checks in checks_by_id.items() for kind in checks]
         for pos in range(0,len(targets),350):
             sub=targets[pos:pos+350]
