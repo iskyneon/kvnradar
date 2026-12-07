@@ -26,6 +26,10 @@ a{text-decoration:none;color:inherit}
 .brand-wrap{display:flex;align-items:center;gap:14px}
 .brand-badge{width:52px;height:52px;border-radius:14px;background:#def1e2;display:grid;place-items:center;color:var(--green)}
 .brand-badge .icon{width:26px;height:26px;stroke-width:2.1}
+.brand-badge[data-status="healthy"]{background:#e1f4e9;color:#22a95f}
+.brand-badge[data-status="degraded"]{background:#fff0c8;color:#b78312}
+.brand-badge[data-status="outage"]{background:#ffe0dd;color:#d3423b}
+.brand-badge[data-status="unknown"]{background:#e9eeea;color:#87918a}
 .brand-title{font-size:18px;font-weight:700;letter-spacing:-.02em}
 .brand-sub{font-size:13px;color:#9ea29c}
 .topnav{display:flex;gap:24px;align-items:center}
